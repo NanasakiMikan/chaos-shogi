@@ -339,7 +339,7 @@ function schedule(){
   aiTimer=setTimeout(()=>{
     try{
       // Local HTML copies can fall back to a small synchronous search.
-      if(!worker&&!sekireiFailed)worker=(location.protocol==='http:'||location.protocol==='https:')?new Worker('./worker.js?v=32'):null;
+      if(!worker&&!sekireiFailed)worker=(location.protocol==='http:'||location.protocol==='https:')?new Worker('./worker.js?v=33'):null;
     }catch{worker=null;}
     if(!worker){done(availableTime()>650?fallback():ms[0],modernLevel(level)?{error:'unavailable'}:null);return;}
     worker.onmessage=e=>{const q=e.data;if(q?.requestId&&q.requestId!==requestId)return;if(q?.error)done(availableTime()>650?fallback():ms[0],q);else done(q?.move??q,q?.move?q:null);};
@@ -1028,7 +1028,7 @@ $('start-game').onclick=()=>{
   if(!['http:','https:'].includes(location.protocol)){$('prepare-status').textContent='強化AIはウェブ版でご利用ください。';return;}
   preparing=true;configUI();$('prepare-status').textContent='AIを準備中です。準備が終わるまで持ち時間は進みません。';
   const id=gameId,requestId='prepare:'+id;
-  try{worker=new Worker('./worker.js?v=32');}catch(e){cancelPrepare('AIの準備ができませんでした。');return;}
+  try{worker=new Worker('./worker.js?v=33');}catch(e){cancelPrepare('AIの準備ができませんでした。');return;}
   worker.onmessage=e=>{const q=e.data;if(!preparing||gameId!==id||q?.requestId!==requestId)return;
     if(q.error){cancelPrepare('AIの準備に失敗しました。別のレベルを選ぶか、もう一度試してください。');return;}
     if(q.ready){const prepared=worker;clearTimeout(prepareTimer);preparing=false;$('prepare-status').textContent='';configuring=false;newGame(seed,human,false,prepared);}
@@ -1132,7 +1132,7 @@ function startReview(){
   review={cursor:0,branchBase:null,branch:[],branchCursor:0,legal:E.legal(record[0].pos),scores:Array(record.length).fill(null),
     completed:new Set(),errors:0,error:null,loaded:false,serial:0,token:gameId+':'+rnd()};
   const q=review;$('review-panel').hidden=false;
-  try{reviewWorker=new Worker('./review-worker.js?v=32');}
+  try{reviewWorker=new Worker('./review-worker.js?v=33');}
   catch{q.error='この環境では自動検討を利用できません。';return;}
   const w=reviewWorker;
   w.onmessage=e=>{

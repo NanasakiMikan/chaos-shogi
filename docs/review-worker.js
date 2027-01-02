@@ -1,7 +1,7 @@
 'use strict';
 // Post-game-only evaluator. Keep its state/window separate from the opponent
 // worker, and stream each completed evaluation so the graph becomes clickable.
-importScripts('./engine.js?v=32','./sekirei-adapter.js?v=32');
+importScripts('./engine.js?v=33','./sekirei-adapter.js?v=33');
 const E=Chaos,U=ChaosSekireiAdapter;
 const TYPE='r9-long',TIME_MS=350,NODES=120000,MATE=900000;
 let job=null,pendingBranch=null,busy=false;
