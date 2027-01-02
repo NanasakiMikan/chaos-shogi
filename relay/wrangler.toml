@@ -1,0 +1,19 @@
+name = "chaos-shogi-relay"
+main = "worker.mjs"
+compatibility_date = "2025-04-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGIN = "https://nanasakimikan.github.io"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]

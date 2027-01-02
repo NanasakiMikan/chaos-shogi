@@ -1,0 +1,298 @@
+:root{color-scheme:dark;--ground:#171c20;--panel:#232a2f;--ink:#f1e8d9;--muted:#c4b8a9;--line:#485055;--tea:#a8d5bd;--gold:#edc382;--board:#c79862;--square:#e3b47c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#303a3e 0,transparent 50%),var(--ground);color:var(--ink);font-family:system-ui,"Yu Gothic","Noto Sans CJK JP",sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:var(--ink);background:#303a3e;border:1px solid var(--line);border-radius:.55rem;padding:.58rem .72rem;min-height:42px}button:hover:not(:disabled){filter:brightness(1.14)}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #a8d5bd;outline-offset:2px}
+.hero,main,footer{max-width:1060px;margin:auto}.hero{display:flex;gap:1rem;align-items:center;padding:1.5rem 1.05rem 1rem}.crest{display:grid;place-items:center;width:54px;height:54px;border:1px solid #8d795f;border-radius:16px;color:var(--gold);font-size:30px;background:#3f392d}.hero p{margin:0}.hero p:first-child,.caption{color:var(--gold);font-size:.72rem;font-weight:750;letter-spacing:.16em}.hero h1{margin:.18rem 0;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-size:clamp(1.65rem,5vw,2.7rem);line-height:1.15}.hero .lead{color:var(--muted);font-size:.87rem}
+main{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(260px,1fr);gap:1.2rem;padding:0 1.05rem}.table{min-width:0;background:#171b1e;border:1px solid var(--line);padding:.7rem;border-radius:14px;align-self:start}.field{display:grid;grid-template-columns:minmax(0,1fr) 1.1rem;grid-template-rows:1.25rem auto;padding:0 .1rem}
+#files,#ranks{display:grid;color:var(--muted);font-size:clamp(.6rem,2.3vw,.75rem);place-items:center}#files{grid-template-columns:repeat(9,1fr)}#ranks{grid-template-rows:repeat(9,1fr);grid-column:2;grid-row:2}
+#board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));grid-row:2;grid-column:1;aspect-ratio:1;background:#624727;border:2px solid #765331;gap:1px;box-shadow:0 3px 10px #0007;touch-action:manipulation}
+.sq{position:relative;display:grid;place-items:center;min-height:0;width:100%;height:100%;border:0;border-radius:0;padding:0;background:var(--square);background-image:linear-gradient(106deg,#fff0,#f7d7ac3d,#fff0);color:#24190e}.sq:nth-child(odd){background-color:#ddac73}.sq.last{background:#bde398}.sq.sel{background:#a9d9b2}.sq.danger{background:#ed9981}.sq.legal::after{content:'';position:absolute;width:24%;height:24%;background:#225b4d;border-radius:50%;opacity:.75;box-shadow:0 0 0 2px #e4f3cf}.sq.legal.occupied::after{width:89%;height:89%;background:transparent;border-radius:12%;border:2px solid #215e4c;box-shadow:none}
+.piece{display:grid;place-items:center;width:83%;height:89%;background:#f4d09d;clip-path:polygon(50% 0,88% 18%,100% 100%,0 100%,12% 18%);filter:drop-shadow(0 2px 1px #000);color:#24170b;font-family:"Yu Mincho","Noto Serif CJK JP",serif;font-size:clamp(1.05rem,4.6vw,2.25rem);font-weight:900;line-height:1;padding-top:6%}.piece.red{color:#9e2e20}.piece.flip{transform:rotate(180deg)}
+.seat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.32rem .5rem;align-items:center;padding:.45rem .22rem .35rem}.seatName{font-weight:750;font-size:.9rem}.clock{font:bold 1.24rem ui-monospace,monospace;min-width:4.45rem;text-align:center;border-radius:.35rem;background:#30383c;padding:.25rem .4rem}.seat.active .clock{background:var(--tea);color:#122c21}.seat.low .clock{background:#ee9a88;color:#391811}.hand{display:flex;flex-wrap:wrap;gap:.28rem;grid-column:1/-1;min-height:34px;align-items:center}.hand button{padding:.19rem .46rem;min-height:34px}.hand button.sel{background:var(--tea);color:#122c21}.hand .muted{font-size:.8rem;color:var(--muted)}.hand strong{font-family:serif;color:var(--gold)}.hand button.sel strong{color:inherit}
+aside{display:grid;align-content:start;gap:.75rem;min-width:0}.box{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:.9rem 1rem}.box h2{font-size:1.23rem;margin:.3rem 0 .32rem}.note{font-size:.83rem;color:var(--muted);margin:.25rem 0 .65rem}.actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.55rem 0}.primary{background:var(--tea);color:#152c24;border-color:transparent;font-weight:750}.quiet{background:transparent;color:var(--muted);margin-top:.5rem}select,input{max-width:100%;padding:.5rem .55rem;color:var(--ink);background:#171c20;border:1px solid var(--line);border-radius:.4rem}label{display:block;font-size:.8rem;color:var(--muted);margin:.7rem 0 .28rem}#seed{width:10rem}.box details{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.7rem}summary{cursor:pointer;font-weight:700;font-size:.9rem}.log ol{margin:.6rem 0 0;padding-left:2.2rem;max-height:165px;overflow:auto;font-variant-numeric:tabular-nums}.log li{padding:.2rem 0;font-size:.86rem}.rules p{font-size:.85rem;line-height:1.6}footer{padding:1rem 1.1rem;color:var(--muted);font-size:.75rem}footer span{margin:0 .25rem}dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:90vw}dialog::backdrop{background:#000a}
+@media(max-width:700px){main{grid-template-columns:1fr;gap:.7rem;padding:0 .55rem}.hero{padding:.7rem .65rem .65rem}.crest{width:41px;height:41px;font-size:23px}.table{padding:.35rem}.seat{padding:.32rem .15rem}.hand button{min-height:32px}.piece{font-size:clamp(1.05rem,5.95vw,2.35rem)}.box{padding:.75rem}.log ol{max-height:120px}}
+
+[hidden]{display:none!important}#mode,#level{width:100%}#online-options{border-top:1px solid var(--line);padding-top:.55rem;margin-top:.7rem}#online-options textarea{display:block;width:100%;min-height:4.5rem;resize:vertical;padding:.55rem;border:1px solid var(--line);border-radius:.4rem;background:#171c20;color:var(--ink);font:12px ui-monospace,monospace;overflow-wrap:anywhere;margin-bottom:.45rem}#room-status{color:var(--tea);font-weight:700}#online-options button{margin-top:.2rem}#online-options .actions button{flex:1 1 8rem}
+
+.setup-wrap{max-width:520px;margin:0 auto;padding:0 1.05rem;display:grid;gap:.75rem}.setup-card{padding:1.25rem}.setup-card h2{font-size:1.55rem;margin:.35rem 0 .5rem}.setup-card select{width:100%;min-height:48px;font-size:1rem}.setup-card label{font-size:.85rem;margin-top:1.05rem}.setup-card #start-game{width:100%;font-size:1.05rem;min-height:50px;margin:.6rem 0 .4rem}.setup-seed{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:1rem}.setup-seed .small{font-size:.78rem;min-height:32px;padding:.3rem .65rem;margin-left:auto}.clock[data-phase="秒読み"]::before{content:'秒読み';font:600 .65rem system-ui;display:block;line-height:1.15}.clock[data-phase="持ち時間"]::before{content:'持ち時間';font:600 .65rem system-ui;display:block;line-height:1.15}@media(max-width:700px){.setup-wrap{padding:0 .55rem}.setup-card{padding:1rem}}
+
+.game-actions{margin-top:.85rem}.game-actions button{flex:1;min-height:43px}.resign{color:#ffd3c8;border-color:#865a54;background:#352927}.review{padding:.85rem}.review h2{margin:.3rem 0 .5rem}.review-axes{display:flex;justify-content:space-between;gap:.4rem;color:var(--muted);font-size:.68rem}.review svg{display:block;width:100%;height:140px;background:#11191d;border:1px solid var(--line);border-radius:.45rem;touch-action:manipulation;cursor:pointer}.review svg .zero{stroke:#9aa8ac;stroke-dasharray:3 4;stroke-width:.8}.review svg .trace{fill:none;stroke:#a2d9bf;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.review svg .point{fill:#a2d9bf;stroke:#11191d;stroke-width:.8;cursor:pointer}.review svg .point.bad{fill:#ff6b60;stroke:#ffcdc8;stroke-width:1}.review svg .point.selected{stroke:#fff6da;stroke-width:2}.review svg .cursor{stroke:#ebc37a;stroke-width:1;stroke-dasharray:2 2;pointer-events:none}.review svg .point:focus-visible{outline:none;stroke:#e4f6ed;stroke-width:2.5}.review-legend{font-size:.7rem;line-height:1.5;margin:.5rem 0}.bad-dot{display:inline-block;width:.66rem;height:.66rem;background:#ff6b60;border-radius:50%;margin-right:.3rem;vertical-align:middle}.review-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}.review-nav button{padding:.4rem .2rem;font-size:.82rem;min-height:42px}.review-position{font-weight:bold;margin:.65rem 0 .3rem}.log li.reviewable{cursor:pointer}.log li.reviewable:hover{color:var(--accent)}.log li.selected{color:#a2d9bf;font-weight:bold}.log li.bad::marker{color:#ff6b60}
+
+.review-outcome{display:none}@media(max-width:700px){aside .review{order:-1}.review-outcome{display:block;margin:.2rem 0 .55rem}.review-nav{position:relative}}
+
+/* Ended games only: dense phone review, keeping full 44px navigation targets.
+ * The live-game and desktop layouts retain their original clock and seats. */
+.review-legend-short,.review-help-short{display:none}
+@media(max-width:700px){
+  body.review-mode .hero{padding:.28rem .5rem .25rem;gap:.3rem;min-height:0}
+  body.review-mode .hero .crest,body.review-mode .hero p{display:none}
+  body.review-mode .hero h1{font-size:1.02rem;line-height:1.25;margin:0}
+  body.review-mode main{padding:0 .35rem;gap:.35rem}
+  body.review-mode .table{padding:.18rem .24rem;border-radius:.55rem}
+  body.review-mode .field{grid-template-columns:minmax(0,1fr) .85rem;grid-template-rows:.9rem auto;padding:0}
+  body.review-mode #files,body.review-mode #ranks{font-size:.61rem}
+  body.review-mode .seat{grid-template-columns:max-content minmax(0,1fr);gap:.2rem;align-items:center;padding:.13rem .1rem}
+  body.review-mode .seatName{font-size:.74rem;white-space:nowrap}
+  body.review-mode .seat-role,body.review-mode .clock{display:none}
+  /* Keep the exact same hand-piece button typography and dimensions as
+   * live play. Only place the hand inline with the shortened seat label. */
+  body.review-mode .hand{grid-column:auto;justify-content:flex-end}
+  body.review-mode aside{gap:.4rem}
+  body.review-mode #review-panel{
+    order:-1;display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"outcome progress" "nav nav" "position position" "branch branch" "positive positive" "chart chart" "negative negative" "legend help";
+    gap:.23rem .35rem;padding:.4rem .46rem;border-radius:.55rem;min-width:0;
+  }
+  body.review-mode #review-panel>.caption,body.review-mode #review-panel>h2{display:none}
+  body.review-mode #review-outcome{grid-area:outcome;display:block;margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.73rem;font-weight:700;line-height:1.3}
+  body.review-mode #review-progress{grid-area:progress;margin:0;font-size:0;white-space:nowrap;line-height:1.3;color:var(--tea);text-align:right}
+  body.review-mode #review-progress::after{content:attr(data-short);font-size:.71rem}
+  body.review-mode .review-nav{grid-area:nav;gap:.28rem}
+  body.review-mode .review-nav button{min-height:44px;padding:.32rem .15rem;font-size:.82rem;line-height:1.1;touch-action:manipulation}
+  body.review-mode #review-position{grid-area:position;margin:0;font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
+  body.review-mode #review-branch{grid-area:branch;display:none;margin:0;font-size:0;line-height:1.25}
+  body.review-mode #review-panel.has-variation #review-branch{display:block}
+  body.review-mode #review-branch::after{content:attr(data-short);font-size:.68rem}
+  body.review-mode .review-axes-top{grid-area:positive}
+  body.review-mode .review-axes-bottom{grid-area:negative}
+  body.review-mode .review-axes{font-size:.64rem;line-height:1.12}
+  body.review-mode #review-chart{grid-area:chart;height:105px;height:clamp(84px,13dvh,114px);border-radius:.35rem}
+  body.review-mode .review-legend{grid-area:legend;margin:0;line-height:1.15;min-width:0;font-size:.63rem}
+  body.review-mode .review-help{grid-area:help;margin:0;text-align:right;line-height:1.15;font-size:.63rem}
+  body.review-mode .review-legend-full,body.review-mode .review-help-full{display:none}
+  body.review-mode .review-legend-short,body.review-mode .review-help-short{display:inline}
+  body.review-mode .bad-dot{width:.5rem;height:.5rem;margin-right:.2rem}
+  body.review-mode .log ol{max-height:32vh;overscroll-behavior:contain}
+  body.review-mode aside>.box:not(.review){padding:.6rem .75rem}
+  body.review-mode .game-actions{display:none}
+}
+@media(max-width:360px){
+  body.review-mode .seatName{font-size:.7rem}
+  body.review-mode .review-nav button{font-size:.78rem}
+  body.review-mode #review-panel{padding:.35rem .38rem;gap:.18rem .28rem}
+  body.review-mode #review-position{font-size:.75rem}
+  body.review-mode .review-legend,body.review-mode .review-help{font-size:.60rem}
+}
+
+/* Graph feedback is local: no native mobile tap repaint or pointer-focus
+ * flash. Keep a deliberate cursor/highlight and accessible keyboard focus. */
+#review-chart,#review-chart *{-webkit-tap-highlight-color:transparent}
+#review-chart:focus:not(:focus-visible){outline:none}
+#review-chart .point:focus:not(:focus-visible){outline:none;stroke:#11191d;stroke-width:.8}
+#review-chart .point.bad:focus:not(:focus-visible){stroke:#ffcdc8;stroke-width:1}
+#review-chart .point.selected,#review-chart .point.selected:focus:not(:focus-visible),#review-chart .point.bad.selected:focus:not(:focus-visible){stroke:#ebc37a;stroke-width:1.5}
+#review-chart .point:focus-visible,#review-chart .point.bad:focus-visible,#review-chart .point.selected:focus-visible{stroke:#e4f6ed;stroke-width:2.5}
+#review-chart:focus-visible{outline:3px solid #a8d5bd;outline-offset:2px}
+
+/* A short, click-through end-of-game effect. Motion is confined to little
+ * paper pieces; never flash or dim the full screen. */
+.result-fx{position:fixed;inset:0;z-index:120;display:grid;place-items:center;overflow:hidden;isolation:isolate;pointer-events:none}
+.result-fx *{pointer-events:none}
+.result-confetti{position:absolute;inset:0;overflow:hidden;z-index:2}
+.confetti-paper{position:absolute;left:var(--origin);top:var(--launch);width:var(--paper-w);height:var(--paper-h);border-radius:1px;background:var(--paper-color);opacity:0;will-change:transform,opacity;animation:cracker-paper var(--fall-duration) var(--paper-delay) both}
+@keyframes cracker-paper{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(0);animation-timing-function:cubic-bezier(.12,.6,.25,1)}
+  5%{opacity:1}
+  37%{opacity:1;transform:translate3d(var(--peak-x),var(--peak-y),0) rotate(var(--spin-a));animation-timing-function:cubic-bezier(.4,.12,.8,.8)}
+  82%{opacity:1}
+  100%{opacity:0;transform:translate3d(var(--fall-x),var(--fall-y),0) rotate(var(--spin-b))}
+}
+.result-fx-label{position:relative;z-index:3;padding:.6rem 1.45rem;max-width:94vw;text-align:center;border-radius:.65rem;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-size:clamp(1.55rem,6.2vw,2.6rem);font-weight:900;line-height:1.18;white-space:nowrap;color:#f1e8d9;background:#232a2fee;border:1px solid #637078;box-shadow:0 .35rem 1.3rem #0007}
+.result-fx[data-kind="win"] .result-fx-label{font-size:clamp(2.15rem,9.5vw,4.3rem);letter-spacing:.06em;color:#ffe9ae;text-shadow:0 2px 2px #0008;background:linear-gradient(125deg,#253f35f5,#142521f5);border:2px solid #dabb78;border-radius:1rem;box-shadow:0 .55rem 2rem #0008,0 0 1.2rem #e4c16a40;animation:result-pop 2.85s both}
+@keyframes result-pop{
+  0%{opacity:0;transform:scale(.91)}
+  13%{opacity:1;transform:scale(1.025)}
+  24%,78%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1)}
+}
+.result-fx[data-kind="loss"] .result-fx-label,.result-fx[data-kind="draw"] .result-fx-label{font-family:system-ui,"Yu Gothic",sans-serif;letter-spacing:0;font-size:1.55rem;font-weight:750;box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  .result-fx[data-kind="win"] .result-fx-label{animation:none}
+  .result-confetti{display:none}
+}
+
+/* Share links only open the composer's own UI; the board image is generated
+ * locally and never uploaded automatically. */
+.share-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.5rem .7rem;border:1px solid var(--line);border-radius:.55rem;color:var(--ink);background:#303a3e;text-decoration:none;font-size:.85rem}
+.share-link:hover{filter:brightness(1.14)}#share-site-game{margin:.5rem 0 0 .25rem}
+.share-review{margin:.25rem 0 .5rem;min-height:37px;font-size:.78rem;padding:.3rem .65rem}
+.share-dialog{width:min(440px,94vw);max-height:94dvh;overflow:auto;padding:.9rem;overscroll-behavior:contain}
+.share-dialog h2{font-size:1.18rem;margin:.15rem 0 .4rem}.share-dialog img{display:block;max-width:100%;max-height:33dvh;width:auto;margin:.5rem auto;border:1px solid var(--line);border-radius:.45rem;object-fit:contain}
+#challenge-url{width:100%;font-size:.78rem}.share-dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}.share-dialog-actions>button,.share-dialog-actions>a{min-height:42px;font-size:.78rem;padding:.4rem .25rem;text-align:center}.share-dialog-actions #share-native{grid-column:1/-1}
+@media(max-width:700px){
+  body.review-mode #review-panel{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"outcome progress share" "nav nav nav" "position position position" "branch branch branch" "positive positive positive" "chart chart chart" "negative negative negative" "legend legend help"}
+  body.review-mode #share-review{grid-area:auto;margin:0;min-height:44px;min-width:0;white-space:nowrap}
+  body.review-mode #share-site-game{display:none}
+  .share-dialog{max-width:94vw}
+}
+
+.setup-seed-warning{padding:.5rem .65rem;border:1px solid #8d795f;border-radius:.4rem;background:#3f392d;color:#f5d7a5}
+#room-link{display:block;width:100%;font-size:.83rem;margin:.3rem 0 .45rem}
+#rtc-details{margin:.6rem 0}
+#rtc-out-box,#invite-received{margin:.6rem 0;padding:.65rem;border:1px solid var(--line);border-radius:.55rem}
+#invite-received button{width:100%}
+.rtc-diagnostic{margin:.6rem 0;padding:.45rem;border:1px solid var(--line);border-radius:.45rem}
+.rtc-diagnostic textarea{display:block;width:100%;min-height:7rem;resize:vertical;font:12px ui-monospace,monospace;padding:.45rem;background:#171c20;color:var(--ink);border:1px solid var(--line);border-radius:.4rem;overflow-wrap:anywhere}
+.rtc-diagnostic button{width:100%;margin-top:.3rem}
+
+.review-share-actions{display:flex;gap:.4rem;flex-wrap:wrap}.review-share-actions>button{flex:1 1 8rem;min-height:40px}body.shared-replay .clock,body.shared-replay .seat-role{display:none}
+
+
+/* Compact review workspace: keep essential controls on screen; secondary actions
+   are discoverable under その他. Live play retains its original layout. */
+#board-wrap{position:relative;grid-area:2/1;min-width:0}
+body.review-mode aside{display:flex;flex-direction:column}
+body.review-mode #review-panel{order:-1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "chart" "nav" "more";gap:.35rem}
+.review-head{grid-area:head;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}
+.review-readout{min-width:0}
+body.review-mode #review-position{font-size:.82rem;margin:0;line-height:1.2;overflow-wrap:anywhere}
+body.review-mode #review-more{grid-area:more;margin:0;padding:.24rem 0 0;min-width:0}
+body.review-mode #review-more>summary{font-size:.78rem;min-height:24px;display:flex;align-items:center;gap:.2rem}
+body.review-mode #review-more>summary::before{content:"▸"}
+body.review-mode #review-more[open]>summary::before{content:"▾"}
+body.review-mode #review-more .note,body.review-mode #review-more #review-progress{display:block;font-size:.72rem;white-space:normal;text-align:left;margin:.3rem 0;line-height:1.3}
+body.review-mode #review-more #review-progress::after,body.review-mode #review-more #review-branch::after{content:none}
+body.review-mode #review-more .review-outcome{display:block}
+body.review-mode #review-more .review-share-actions{display:flex}
+body.review-mode #review-more #share-review{min-height:44px;font-size:.78rem}
+body.review-mode aside:not(:has(#review-more[open]))>.box:not(.review),body.review-mode aside:not(:has(#review-more[open]))>.rules{display:none}
+@media(max-width:700px){
+  body.review-mode .hero,body.review-mode footer{display:none}
+  body.review-mode main{padding:.18rem .25rem;gap:.24rem}
+  body.review-mode .table{padding:.12rem .2rem}
+  body.review-mode .field{width:min(100%,max(185px,calc(100dvh - 258px)));margin:auto}
+  body.review-mode .piece{font-size:clamp(.7rem, min(5.95vw,calc((100dvh - 258px)/15)),2.35rem)}
+  body.review-mode .seat{padding:.08rem 0;gap:.15rem}
+  body.review-mode .hand{gap:.14rem;min-height:30px}
+  body.review-mode .hand button{min-height:30px;padding:.15rem .2rem;font-size:.75rem;white-space:nowrap}
+  body.review-mode #review-panel{padding:.28rem .35rem;gap:.23rem}
+  body.review-mode #review-chart{height:clamp(62px,11dvh,106px)}
+  body.review-mode .review-nav button{min-height:44px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body.review-mode main{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,1fr);gap:.35rem}
+  body.review-mode .field{width:min(100%,max(150px,calc(100dvh - 98px)));margin:auto}
+  body.review-mode .piece{font-size:clamp(.7rem,calc((100dvh - 98px)/15),1.8rem)}
+  body.review-mode #review-chart{height:clamp(68px,24dvh,135px)}
+}
+
+.field{position:relative}
+body.review-mode .hero,body.review-mode footer{display:none}
+body.review-mode .review-nav button{min-height:44px}
+@media(min-width:701px) and (min-height:501px){
+  body.review-mode .field{width:min(100%,max(210px,calc(100dvh - 190px)));margin:auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body.review-mode main{padding:.2rem .35rem;gap:.35rem}
+  body.review-mode .table{padding:.12rem .2rem}
+  body.review-mode .field{grid-template-columns:minmax(0,1fr) .85rem;grid-template-rows:.9rem auto;padding:0;width:min(100%,max(150px,calc(100dvh - 98px)))}
+  body.review-mode .seat{grid-template-columns:max-content minmax(0,1fr);gap:.15rem;align-items:center;padding:.08rem 0}
+  body.review-mode .seatName{font-size:.74rem;white-space:nowrap}
+  body.review-mode .seat-role,body.review-mode .clock{display:none}
+  body.review-mode .hand{grid-column:auto;justify-content:flex-end;gap:.14rem;min-height:30px}
+  body.review-mode .hand button{min-height:30px;padding:.15rem .2rem;font-size:.75rem;white-space:nowrap}
+}
+
+
+/* Piyo-style: six direct controls, with all secondary actions in a modal. */
+body.review-mode #review-panel{grid-template-areas:"head" "chart" "nav"}
+body.review-mode aside>.box:not(.review),body.review-mode aside>.rules{display:none}
+body.review-mode .review-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:.19rem}
+body.review-mode .review-nav button{min-width:0;white-space:nowrap;padding:.25rem .05rem;font-size:.73rem}
+body.review-mode #review-menu-open{font-size:.67rem}
+#review-chart .axis-label{font-size:10px;font-weight:600;fill:#bac2c3;pointer-events:none}
+.review-menu{width:min(420px,94vw);max-height:90dvh;overflow:auto}
+.review-menu h2{font-size:1.08rem;margin:0 0 .6rem}
+.review-menu-actions{display:grid;grid-template-columns:1fr;gap:.35rem}
+.review-menu-actions button{min-height:44px}
+.review-menu details{margin-top:.65rem;border-top:1px solid var(--line);padding-top:.5rem}
+#review-kifu-list{max-height:35dvh;overflow:auto;padding-left:1.8rem}
+#review-kifu-list button{min-height:36px;padding:.2rem .45rem}
+@media(max-width:360px){body.review-mode .review-nav button{font-size:.68rem}body.review-mode #review-menu-open{font-size:.62rem}}
+body.review-mode dialog#review-more{margin:auto;padding:.85rem;position:fixed}.review-menu .review-outcome{display:block}
+
+
+/* Same reduced, board-first workspace during a game. Only play-critical
+   controls remain visible. Other actions live in a modal; clock keeps running. */
+body.play-mode .hero,body.play-mode footer{display:none}
+body.play-mode aside>.log,body.play-mode aside>.rules{display:none}
+body.play-mode #game-controls{padding:.4rem .55rem}
+.game-status-row{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem}
+#game-controls #status{font-size:1rem;line-height:1.2;margin:0}
+#game-controls #match-caption{font-size:.69rem;letter-spacing:0}
+body.play-mode #game-controls #result{font-size:.73rem;margin:.2rem 0}
+body.play-mode #game-controls #game-online-status{font-size:.7rem;margin:.15rem 0}
+body.play-mode #game-controls .game-actions{display:flex;flex-wrap:nowrap;align-items:stretch;gap:.2rem;margin:.2rem 0 0}
+body.play-mode #game-controls .game-actions>button,body.play-mode #share-site-game{flex:1;min-width:0;min-height:44px;font-size:.79rem;white-space:nowrap;padding:.25rem .1rem;margin:0}
+body.play-mode #undo{flex:1.6!important}
+body.play-mode #game-controls #result:empty{display:none}
+body.play-mode .field{margin:auto}
+@media(max-width:700px){
+  body.play-mode main{padding:.15rem .25rem;gap:.25rem}
+  body.play-mode .table{padding:.14rem .2rem}
+  body.play-mode .field{width:min(100%,max(170px,calc(100dvh - 235px)));grid-template-columns:minmax(0,1fr) .85rem;grid-template-rows:.9rem auto;padding:0}
+  body.play-mode .piece{font-size:clamp(.75rem,min(5.95vw,calc((100dvh - 235px)/15)),2.35rem)}
+  body.play-mode .seat{grid-template-columns:auto minmax(0,1fr) auto;gap:.15rem;align-items:center;padding:.08rem 0}
+  body.play-mode .seatName{font-size:.74rem;white-space:nowrap}
+  body.play-mode .seat-role{display:none}
+  body.play-mode .clock{grid-column:3;grid-row:1;min-width:3.1rem;font-size:.93rem;padding:.18rem}
+  body.play-mode .hand{grid-column:2;grid-row:1;justify-content:flex-end;gap:.14rem;min-height:30px}
+  body.play-mode .hand button{min-height:30px;padding:.15rem .2rem;font-size:.75rem;white-space:nowrap}
+  body.play-mode #game-controls #match-caption{max-width:43%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  body.play-mode #game-controls #result{display:none}
+  body.play-mode #game-controls #game-online-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body.play-mode main{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,1fr);gap:.35rem;padding:.2rem .35rem}
+  body.play-mode .table{padding:.12rem .2rem}
+  body.play-mode .field{width:min(100%,max(150px,calc(100dvh - 106px)));grid-template-columns:minmax(0,1fr) .85rem;grid-template-rows:.9rem auto;padding:0}
+  body.play-mode .piece{font-size:clamp(.7rem,calc((100dvh - 106px)/15),1.8rem)}
+  body.play-mode .seat{grid-template-columns:auto minmax(0,1fr) auto;gap:.15rem;align-items:center;padding:.08rem 0}
+  body.play-mode .seatName{font-size:.74rem}
+  body.play-mode .seat-role{display:none}
+  body.play-mode .clock{grid-column:3;grid-row:1;min-width:3.1rem;font-size:.93rem;padding:.18rem}
+  body.play-mode .hand{grid-column:2;grid-row:1;justify-content:flex-end;gap:.14rem;min-height:30px}
+  body.play-mode .hand button{min-height:30px;padding:.15rem .2rem;font-size:.75rem}
+}
+body.review-mode #review-panel .review-nav #share-review{grid-area:auto;min-width:0;margin:0;padding:.25rem .05rem;min-height:44px;font-size:.73rem}
+
+
+.review-menu #play-kifu-list{max-height:35dvh;overflow:auto;padding-left:1.8rem}
+@media(max-width:700px) and (orientation:portrait){
+  body.review-mode #review-chart{height:clamp(62px,calc(100dvh - 100vw - 185px),144px)}
+  body.review-mode .hand{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none;justify-content:safe flex-end}
+  body.review-mode .hand button{flex-shrink:0}
+  body.play-mode .hand{overflow-x:auto;min-width:0;flex-wrap:nowrap;scrollbar-width:none;justify-content:safe flex-end}
+  body.play-mode .hand button{flex-shrink:0}
+}
+
+
+/* Finger-sized hand pieces and generously sized previous/next controls.
+   Sharing is its own footer, not a game control. Reserve space so it never
+   overlaps the board, menus or graph. */
+#game-share-footer{position:fixed;bottom:0;left:0;right:0;z-index:8;display:flex;justify-content:center;align-items:center;background:var(--ground);border-top:1px solid var(--line);padding:.25rem .5rem calc(.25rem + env(safe-area-inset-bottom,0px));}
+#game-share-footer #share-site-game,#game-share-footer #share-review{display:flex;align-items:center;justify-content:center;width:min(100%,420px);min-height:44px;margin:0;padding:.35rem .65rem;border:1px solid #748b8b;background:#243d3b;color:#e1eee8;font-size:.88rem;font-weight:700;border-radius:.55rem;white-space:nowrap}
+body.play-mode main,body.review-mode main{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+body.review-mode .review-head{grid-template-columns:minmax(0,1fr) auto;gap:.2rem}
+body.review-mode #review-menu-open{min-height:44px;min-width:53px;margin:0;padding:.2rem .25rem;font-size:.72rem;white-space:nowrap}
+body.review-mode .review-nav{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,2fr) minmax(0,1fr);gap:.24rem}
+body.review-mode .review-nav button{min-height:44px;font-size:.77rem}
+body.review-mode #review-prev,body.review-mode #review-next{font-size:.95rem;font-weight:700;background:#3b494d}
+body.play-mode .hand,body.review-mode .hand{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none;justify-content:safe flex-end;gap:.22rem;min-height:44px}
+body.play-mode .hand button,body.review-mode .hand button{min-width:44px;min-height:44px;padding:.2rem .3rem;flex-shrink:0;font-size:.88rem;touch-action:manipulation;white-space:nowrap}
+body.play-mode .hand button strong,body.review-mode .hand button strong{font-size:1.08rem}
+@media(max-width:700px) and (orientation:portrait){
+  body.review-mode{--review-field: min(calc(100vw - 16px), max(180px,calc(100dvh - 338px - env(safe-area-inset-bottom,0px))))}
+  body.review-mode .field{width:min(100%,var(--review-field))}
+  body.review-mode .piece{font-size:clamp(.75rem,min(5.95vw,calc(var(--review-field)/15)),2.35rem)}
+  body.review-mode #review-chart{height:clamp(57px,calc(100dvh - var(--review-field) - 268px - env(safe-area-inset-bottom,0px)),144px)}
+  body.play-mode .field{width:min(100%,max(180px,calc(100dvh - 260px - env(safe-area-inset-bottom,0px))))}
+  body.play-mode .piece{font-size:clamp(.75rem,min(5.95vw,calc((100dvh - 260px)/15)),2.35rem)}
+}
+@media(min-width:701px) and (min-height:501px){
+  body.review-mode .field,body.play-mode .field{width:min(100%,max(210px,calc(100dvh - 262px - env(safe-area-inset-bottom,0px))));margin:auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body.review-mode .field,body.play-mode .field{width:min(100%,max(140px,calc(100dvh - 180px - env(safe-area-inset-bottom,0px))))}
+  body.review-mode .piece,body.play-mode .piece{font-size:clamp(.7rem,calc((100dvh - 180px)/15),1.8rem)}
+}
+/* Older mobile rules styled these controls in the navigation strip. */
+body.review-mode #game-share-footer #share-review,body.play-mode #game-share-footer #share-site-game{margin:0;min-width:0;font-size:.88rem;min-height:44px;grid-area:auto}

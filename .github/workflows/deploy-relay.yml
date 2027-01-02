@@ -1,0 +1,88 @@
+name: Deploy relay Worker
+on:
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Verify an existing Worker without deployment
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: chaos-relay-production
+  cancel-in-progress: false
+jobs:
+  deploy-relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - name: Test room core
+        run: node relay/test-core.mjs
+      - name: Resolve account and register Workers subdomain only if missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing scoped deployment token"; exit 1; }
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            CLOUDFLARE_ACCOUNT_ID=$(curl -fsS --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=50" | jq -er 'select(.success==true and (.result|length)==1) | .result[0].id')
+          fi
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]] || { echo 'Missing or invalid Cloudflare account ID'; exit 1; }
+          echo "CLOUDFLARE_ACCOUNT_ID=$CLOUDFLARE_ACCOUNT_ID" >> "$GITHUB_ENV"
+          cf_api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          result_file=$(mktemp)
+          trap 'rm -f "$result_file"' EXIT
+          status=$(curl -sS --max-time 20 -o "$result_file" -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$cf_api")
+          if [ "$status" = 200 ] && jq -e '.success==true and (.result.subdomain|type=="string" and length>0)' "$result_file" >/dev/null; then
+            echo "Using existing Workers subdomain."
+          elif [ "$status" = 404 ]; then
+            # Initial deployment only: the account has no Workers subdomain.
+            # A valid GET is never overwritten.
+            chosen="nanasakimikan-chaos-${CLOUDFLARE_ACCOUNT_ID:0:6}"
+            status=$(curl -sS --max-time 20 -o "$result_file" -w '%{http_code}' -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data "$(jq -cn --arg s "$chosen" '{subdomain:$s}')" "$cf_api")
+            if [ "$status" != 200 ] || ! jq -e '.success==true and (.result.subdomain|type=="string" and length>0)' "$result_file" >/dev/null; then
+              jq -c '{errors:[.errors[]?|{code,message}]}' "$result_file" || true
+              echo "Initial Workers subdomain registration failed ($status)."; exit 1
+            fi
+            echo "Registered Workers subdomain for this new account."
+          else
+            echo "Could not safely confirm Workers subdomain status ($status)."; exit 1
+          fi
+      - name: Deploy free SQLite Durable Object Worker
+        if: ${{ !inputs.verify_only }}
+        working-directory: relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CI: 'true'
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy --config wrangler.toml
+      - name: Verify real deployment
+        working-directory: relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          subdomain=$(curl -fsS --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -er '.result.subdomain')
+          [[ "$subdomain" =~ ^[a-z0-9-]+$ ]]
+          relay_url="https://chaos-shogi-relay.$subdomain.workers.dev"
+          npm ci --ignore-scripts --no-audit --no-fund
+          for attempt in $(seq 1 12); do
+            if node smoke-public.mjs "$relay_url"; then
+              echo "Relay verified: $relay_url" >> "$GITHUB_STEP_SUMMARY"
+              echo "Relay verified: $relay_url"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "Live WebSocket smoke test incomplete"; exit 1

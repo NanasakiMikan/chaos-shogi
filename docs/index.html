@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#171c20"><meta name="description" content="通常の将棋の盤面にとらわれない初期状態から始まります。">
+<title>ケイオス将棋</title><link rel="stylesheet" href="./style.css?v=31">
+<script defer src="./engine.js?v=31"></script><script defer src="./profiles.js?v=31"></script><script defer src="./ladder-policy.js?v=31"></script><script defer src="./peerjs-1.5.5.min.js?v=31"></script><script defer src="./relay-crypto.js?v=31"></script><script defer src="./relay-config.js?v=31"></script><script defer src="./app.js?v=31"></script>
+</head><body>
+<header class="hero"><span class="crest" aria-hidden="true">☗</span><div><p>CHAOS SHOGI</p><h1>ケイオス将棋</h1><p class="lead">通常の将棋の盤面にとらわれない初期状態から始まります。</p></div></header>
+<noscript><p style="padding:1rem;color:white;text-align:center">盤面表示にはJavaScriptが必要です。HTMLのプレビューではなく、Chromeなどのブラウザで開いてください。</p></noscript>
+<section class="setup-wrap" id="setup-panel" aria-label="対局設定">
+  <div class="box setup-card">
+    <div class="caption">NEW GAME</div><h2>対局設定</h2>
+    <p class="note" id="setup-help">対局モード・CPUレベル・持ち時間を選択してください。</p>
+      <label for="mode">対局モード</label>
+      <select id="mode"><option value="ai">対AI</option><option value="local">対人 · 同じ端末</option><option value="online">対人 · オンライン招待</option></select>
+      <div id="ai-options"><label for="level">CPUレベル</label>
+      <select id="level"><option value="gentle">入門 1</option><option value="lo1100">入門 2</option><option value="lo1000">入門 3</option><option value="lo900">レベル1</option><option value="lo800">レベル2</option><option value="lo700">レベル3</option><option value="lo600">レベル4</option><option value="lo500">レベル5</option><option value="lo400">レベル6</option><option value="lo300">レベル7</option><option value="lo200">レベル8</option><option value="lo100">レベル9</option><option value="strong" selected>レベル10　初段相当（たぶん）</option><option value="hi100">レベル11</option><option value="hi200">レベル12</option><option value="hi300">レベル13</option><option value="hi400">レベル14</option><option value="hi500">レベル15</option><option value="hi600">レベル16</option><option value="compact">レベル17</option><option value="hi800">レベル18</option><option value="hi900">レベル19</option><option value="hi1000">レベル20</option><option value="expert">レベル21（最強・1秒）</option></select></div>
+      <div id="time-options"><label for="time-control">持ち時間</label>
+      <select id="time-control">
+        <option value="unlimited">持ち時間なし（無制限）</option>
+        <option value="10m30">10分＋秒読み30秒</option>
+        <option value="5m30">5分＋秒読み30秒</option>
+        <option value="30s">30秒将棋</option>
+        <option value="10s">10秒将棋</option>
+        <option value="fischer" selected>5分＋1手5秒（フィッシャー）</option>
+      </select>
+      <p class="note" id="time-explanation">指すたびに5秒が加算されます。</p></div>
+      <div id="setup-actions"><button class="primary" type="button" id="start-game">対局を開始</button><button type="button" id="prepare-cancel" hidden>準備を中止</button><p class="note" id="prepare-status" role="status" aria-live="polite"></p></div>
+      <section id="online-options" hidden aria-label="オンライン招待">
+        <p id="room-status" class="note" role="status" aria-live="polite">相手を招待するか、届いた招待リンクを開いてください。</p>
+        <p class="note" id="online-instructions">招待者が持ち時間を選び、招待リンクを相手に送るだけで接続できます。</p>
+        <div class="actions" id="host-action"><button class="primary" type="button" id="ws-host-room" hidden>招待リンクを作成</button><button class="primary" type="button" id="cloud-host-room">招待リンクを作成</button></div>
+        <div id="invite-received" hidden><p class="note" id="invite-received-text"></p><button class="primary" type="button" id="join-link">招待を受けて参加</button></div>
+        <div id="rtc-out-box" hidden>
+          <label for="room-link" id="rtc-out-label">相手に送るリンク</label>
+          <input id="room-link" type="text" readonly spellcheck="false" autocomplete="off">
+          <div class="actions"><button type="button" id="share-room-link" hidden>リンクを送る</button><button type="button" id="copy-room-link">リンクをコピー</button></div>
+          <p class="note" id="room-link-note"></p>
+        </div>
+        <details id="rtc-details"><summary>別の接続方法（中継・仲介が使えない場合）</summary>
+          <button type="button" id="p2p-host-room" hidden>直接接続の招待リンクを作成</button><button type="button" id="host-room">手動招待リンクを作成</button>
+          <label for="rtc-in">相手から受け取ったリンクまたはコード</label>
+          <textarea id="rtc-in" rows="3" spellcheck="false" autocomplete="off" placeholder="招待または応答リンク・コード"></textarea>
+          <div class="actions"><button type="button" id="join-room">招待から参加</button><button type="button" id="accept-answer" hidden>応答を適用</button><button type="button" id="copy-received-link" hidden>応答リンクをコピー</button></div>
+          <div id="rtc-legacy-out" hidden><label for="rtc-out">従来の手動コード</label>
+          <textarea id="rtc-out" rows="3" spellcheck="false" readonly></textarea>
+          <button type="button" id="copy-code">コードをコピー</button></div>
+        </details>
+        <p class="note">リンクは対局相手だけに送ってください。暗号化中継または直接接続を利用します。ネットワークによっては接続できない場合があります。</p>
+        <details class="rtc-diagnostic" id="rtc-diag" hidden><summary>接続の診断情報</summary>
+          <p class="note" id="rtc-diag-hint"></p><textarea id="rtc-diag-text" rows="7" readonly spellcheck="false" aria-label="接続診断情報"></textarea>
+          <button type="button" id="rtc-diag-copy">診断情報をコピー</button><p class="note" id="rtc-diag-status" role="status"></p>
+          <p class="note">IPアドレス・招待リンク・応答コードは含まれません。失敗時は両端末の診断情報を共有してください。</p></details>
+        <button type="button" id="leave-room" hidden class="quiet">接続を終了</button>
+      </section>
+    <p class="note setup-seed-warning" id="setup-replay-notice" role="status" hidden></p><p class="note setup-seed-warning" id="setup-seed-notice" role="status" hidden></p><p id="setup-seed-row" class="note setup-seed">局面ID <span id="setup-seed"></span> <button type="button" id="random-seed" class="small">別の局面</button></p>
+      <a id="share-site-setup" class="share-link" target="_blank" rel="noopener noreferrer">Xで共有</a>
+  </div>
+  <details class="box rules"><summary>遊び方とルール</summary><p>通常の将棋の盤面にとらわれない開始局面から指します。駒の動きは通常の将棋と同じです。詰み・投了・時間切れで終局します。</p></details>
+</section>
+<main id="game-panel" hidden>
+  <section class="table" aria-label="対局盤">
+    <div id="top"></div>
+    <div class="field"><div id="files" aria-hidden="true"></div><div id="board-wrap"><div id="board" aria-label="9×9の盤面"></div></div><div id="ranks" aria-hidden="true"></div></div>
+    <div id="bottom"></div>
+  </section>
+  <aside>
+    <div class="box" id="game-controls">
+      <div class="game-status-row"><h2 id="status" role="status" aria-live="polite">局面を準備中</h2><span id="match-caption" class="caption"></span></div>
+      <p id="result" class="note">盤面が表示されない場合は、JavaScriptが利用可能なブラウザで開いてください。</p>
+      <p id="game-online-status" class="note" role="status" hidden></p>
+      <div class="actions game-actions">
+        <button id="play-menu-open" type="button">メニュー</button>
+        <button id="undo" type="button">待った（残り3回）</button>
+        <button id="resign" type="button" class="resign">投了</button>
+      </div>
+    </div>
+    <section class="box review" id="review-panel" hidden aria-label="対局検討">
+      <div class="review-head"><div class="review-readout"><p id="review-position" class="review-position" role="status"></p></div><button id="review-menu-open" type="button">メニュー</button></div>
+      <svg id="review-chart" viewBox="0 0 320 140" preserveAspectRatio="none" role="group" aria-label="評価値グラフ。点を選ぶと局面へ移動します。" tabindex="0"></svg>
+      <div class="review-nav" aria-label="棋譜操作">
+        <button id="review-first" type="button">最初へ</button><button id="review-prev" type="button">戻る</button><button id="review-next" type="button">進む</button><button id="review-last" type="button">最後へ</button>
+      </div>
+    </section>
+    <div class="box log"><div class="caption">棋譜 <span id="count"></span></div><ol id="moves"></ol><p id="empty" class="note">まだ指し手はありません。</p></div>
+    <details class="box rules"><summary>遊び方とルール</summary><p>駒または持駒を選び、光ったマスへ。成れるときは選択できます。</p><p>駒の動きは通常の将棋と同じです。詰み・投了・時間切れで終局します。千日手は引き分け、連続王手の千日手は王手側の負けです。入玉宣言・持将棋の点数判定は行いません。</p></details>
+  </aside>
+</main>
+<div id="game-share-footer" hidden aria-label="共有">
+  <a id="share-site-game" class="share-link" target="_blank" rel="noopener noreferrer">ケイオス将棋を共有</a>
+  <button type="button" id="share-review" hidden>局面・棋譜を共有</button>
+</div>
+<!-- Non-interactive game result effect. The permanent result remains in #status. -->
+<div id="result-fx" class="result-fx" hidden aria-hidden="true">
+  <div id="result-confetti" class="result-confetti"></div>
+  <div id="result-fx-label" class="result-fx-label"></div>
+</div>
+<dialog id="play-menu" class="review-menu" aria-labelledby="play-menu-heading">
+  <h2 id="play-menu-heading">対局メニュー</h2>
+  <div class="review-menu-actions">
+    <button id="new" class="primary" type="button">別の局面</button>
+    <button id="swap" type="button">同じ局面で先後交代</button>
+    <button id="settings" type="button">対局設定に戻る</button>
+    <button id="save" type="button">棋譜を保存</button>
+  </div>
+  <details><summary>棋譜一覧</summary><ol id="play-kifu-list"></ol></details>
+  <details><summary>開始局面</summary><div id="summary" class="note"></div>
+    <label for="seed">局面ID</label><div class="actions"><input id="seed" inputmode="numeric" pattern="[0-9]+" maxlength="10"><button id="load" type="button">再現</button></div>
+  </details>
+  <details class="rtc-diagnostic" id="game-diag" hidden><summary>接続の診断情報</summary>
+    <p class="note" id="game-diag-hint"></p><textarea id="game-diag-text" rows="7" readonly spellcheck="false" aria-label="接続診断情報"></textarea>
+    <button type="button" id="game-diag-copy">診断情報をコピー</button><p class="note" id="game-diag-status" role="status"></p>
+    <p class="note">IPアドレス・招待リンク・応答コードは含まれません。失敗時は両端末の診断情報を共有してください。</p>
+  </details>
+  <form method="dialog"><button class="quiet" type="submit">閉じる</button></form>
+</dialog>
+<dialog id="review-more" class="review-menu" aria-labelledby="review-menu-heading">
+  <h2 id="review-menu-heading">検討メニュー</h2>
+  <div class="review-menu-actions">
+    <button type="button" id="review-challenge" class="primary">同じ局面に再挑戦</button>
+    <button type="button" id="review-menu-new">別の局面</button>
+    <button type="button" id="review-menu-swap">同じ局面で先後交代</button>
+    <button type="button" id="review-menu-settings">対局設定に戻る</button>
+    <button type="button" id="review-menu-save">棋譜を保存</button>
+  </div>
+  <details><summary>棋譜一覧</summary><ol id="review-kifu-list"></ol></details>
+  <details><summary>解析情報</summary>
+    <p class="note review-outcome" id="review-outcome"></p>
+    <p id="review-branch" class="note" aria-live="polite"></p>
+    <p class="note" id="review-progress" role="status" aria-live="polite">解析準備中</p>
+    <div class="review-axes review-axes-top"><span id="review-positive">先手良し +500</span><span>0が互角</span></div>
+    <div class="review-axes review-axes-bottom"><span id="review-negative">後手良し −500</span></div>
+    <p class="note review-legend"><span class="bad-dot"></span>赤点＝悪手（評価値300以上低下）</p>
+    <p class="note review-help">盤面で自由に検討 · グラフで本譜へ</p>
+  </details>
+  <form method="dialog"><button class="quiet" type="submit">閉じる</button></form>
+</dialog>
+<dialog id="share-dialog" class="share-dialog" aria-labelledby="share-heading">
+  <h2 id="share-heading">局面を共有</h2>
+  <p class="note" id="share-status" role="status" aria-live="polite">画像を作成しています…</p>
+  <img id="share-preview" alt="共有する将棋盤面・持駒・手番" hidden>
+  <label for="challenge-url">棋譜を振り返る・挑戦するリンク</label>
+  <input id="challenge-url" type="url" readonly>
+  <p class="note" id="share-link-note">画像とリンクは表示中の検討局面を再現します。</p>
+  <div class="share-dialog-actions">
+    <button id="share-native" class="primary" type="button" hidden>Xに投稿（画像付き）</button>
+    <button id="share-download" type="button" disabled>盤面画像を保存</button>
+    <a id="share-x" class="share-link" target="_blank" rel="noopener noreferrer" hidden>Xの投稿画面（画像は手動添付）</a>
+    <button id="share-copy" type="button">リンクをコピー</button>
+  </div>
+  <p class="note" id="share-guidance">端末の画像共有に対応していれば、画像付きでXに投稿できます。</p>
+  <form method="dialog"><button class="quiet" type="submit">閉じる</button></form>
+</dialog>
+<dialog id="promote"><form method="dialog"><p>駒を成りますか？</p><div class="actions"><button value="yes" class="primary" autofocus>成る</button><button value="no">不成</button><button value="cancel">取消</button></div></form></dialog>
+<dialog id="confirm"><form method="dialog"><p id="confirm-text"></p><div class="actions"><button value="yes" class="primary">進む</button><button value="no" autofocus>戻る</button></div></form></dialog>
+<footer>ケイオス将棋</footer>
+</body></html>

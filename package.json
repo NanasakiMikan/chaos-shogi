@@ -1,0 +1,8 @@
+{
+  "name":"chaos-shogi-pages",
+  "version":"2.1.0",
+  "private":true,
+  "description":"Build public Chaos Shogi deployment from private AI source",
+  "scripts":{"build":"node scripts/build-pages.cjs"},
+  "devDependencies":{"terser":"5.51.4"}
+}
