@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.addInitScript(()=>{window.__reviewMessages=[];const W=window.Worker;window.Worker=class extends W{constructor(url,...args){super(url,...args);if(url.includes('review-worker'))this.addEventListener('message',e=>window.__reviewMessages.push({...e.data,at:performance.now()}));}}});
- await page.goto(base);await page.waitForFunction(()=>window.ChaosBalanced?.records?.length===3000);
+ await page.goto(base);await page.waitForFunction(()=>[1000,3000,10000].includes(window.ChaosBalanced?.records?.length));
  const root=await page.evaluate(()=>{
   const r=ChaosBalanced.records.find(r=>Chaos.legal(Chaos.parse(r.sfen)).filter(m=>m.from>=0).length>8);
   let pos=Chaos.parse(r.sfen),codes=[];
@@ -42,8 +42,8 @@ const server=http.createServer((req,res)=>{
  await page.locator('#review-prev').click();assert.match(await page.locator('#review-position').textContent(),/0 \/ 4手/);
  assert.ok(await page.locator('#share-review').isVisible());await page.locator('#review-menu-open').click();assert.ok(await page.locator('#review-challenge').isVisible());assert.ok(await page.locator('#review-menu-new').isVisible());
  // Use a dense catalog hand case for active play sizing, including clocks.
- await page.goto(base);await page.waitForFunction(()=>ChaosBalanced.records.length===3000);
- const dense=await page.evaluate(()=>{const candidates=ChaosBalanced.records.map(r=>{const pos=Chaos.parse(r.sfen);return {seed:r.seed,side:pos.t===1?'b':'w',density:pos.h.reduce((a,h)=>a+h.slice(1).filter(Boolean).length,0)}});return candidates.sort((a,b)=>b.density-a.density)[0]});
+ await page.goto(base);await page.waitForFunction(()=>[1000,3000,10000].includes(ChaosBalanced.records.length));
+ const dense=await page.evaluate(()=>{const candidates=ChaosBalanced.records.map(r=>{const pos=Chaos.parse(r.sfen);return {seed:r.seed,side:pos.t===1?'b':'w',density:pos.h.reduce((a,h)=>a+h.slice(1).filter(Boolean).length,0),hasDrop:Chaos.legal(pos).some(m=>m.from<0)}});return candidates.filter(x=>x.hasDrop).sort((a,b)=>b.density-a.density)[0]});
  await page.goto(base+'?seed='+dense.seed+'&side='+dense.side);await page.locator('#level').selectOption('gentle');await page.locator('#time-control').selectOption('fischer');await page.locator('#start-game').click();
  for(const [width,height] of [[320,568],[360,640],[390,844],[844,390]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(100);

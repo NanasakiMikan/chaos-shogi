@@ -12,7 +12,7 @@ assert.doesNotThrow(()=>config.normalize(relayContext.ChaosRelayURL));
 assert.ok(fs.existsSync(path.join(dist,'relay-crypto.js')));
 assert.ok(html.indexOf('relay-crypto.js')<html.indexOf('app.js')&&html.indexOf('relay-config.js')<html.indexOf('app.js'));
 const raw=require(path.resolve(process.env.CHAOS_AI_SOURCE||'.private-ai/docs/engine.js')),built=require('../dist/engine.js');
-assert.ok(globalThis.ChaosBalanced.records.length===3000);
+assert.equal(globalThis.ChaosBalanced.records.length,JSON.parse(fs.readFileSync(path.resolve(path.dirname(process.env.CHAOS_AI_SOURCE||".private-ai/docs/engine.js"),"balanced-catalog.json"),"utf8")).records.length);
 for(const r of globalThis.ChaosBalanced.records)assert.ok(built.variantInventoryOK(built.parse(r.sfen)));
 const seenSeeds=new Map(globalThis.ChaosBalanced.records.map(r=>[r.seed,r.sfen]));
 for(const r of globalThis.ChaosBalanced.archivedRecords||[]){assert.ok(built.variantInventoryOK(built.parse(r.sfen)));if(seenSeeds.has(r.seed))assert.equal(seenSeeds.get(r.seed),r.sfen);seenSeeds.set(r.seed,r.sfen);}

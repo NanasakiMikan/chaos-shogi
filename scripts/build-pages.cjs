@@ -7,9 +7,12 @@ const out=path.join(root,'dist');
 const catalogPath=path.resolve(process.env.CHAOS_BALANCED_CATALOG||path.join(path.dirname(source),'balanced-catalog.json'));
 (async()=>{
   const catalog=JSON.parse(fs.readFileSync(catalogPath,'utf8'));
-  assert.ok(catalog.schema===1&&catalog.engine==='extended-tsuyoura11mini-20261003-repeat-last-slot'&&catalog.records.length===3000);
+  assert.ok(catalog.schema===1&&catalog.engine==='extended-tsuyoura11mini-20261003-repeat-last-slot'&&[1000,3000,10000].includes(catalog.records.length));
   const raw=require(source),seen=new Set(),ids=new Set();
-  const major38=catalog.qualityGate==='major38-promoted6-dense-v2'?require(path.join(path.dirname(source),'..','native','major38_rules.cjs')).major38:null;
+  const rules=require(path.join(path.dirname(source),'..','native','major38_rules.cjs'));
+  const major38=catalog.qualityGate==='diverse38-promoted6-dense-v3'?rules.diverse38:catalog.qualityGate==='major38-promoted6-dense-v2'?rules.major38:null;
+  assert.ok(major38,'unrecognized catalog quality gate');
+  if(catalog.qualityGate==='diverse38-promoted6-dense-v3')assert.ok([1000,10000].includes(catalog.records.length));
   const records=catalog.records.map(r=>{
     assert.ok(Number.isInteger(r.seed)&&!ids.has(r.seed)&&!seen.has(r.sfen));ids.add(r.seed);seen.add(r.sfen);
     assert.ok(Math.abs(r.teacherScore)<=100&&Math.abs(r.teacherConfirmScore)<=100&&Math.abs(r.teacherScore-r.teacherConfirmScore)<=100&&r.teacherDepth>=9&&r.teacherConfirmDepth>=9&&Array.isArray(r.budgets)&&r.budgets[0]===128000&&r.budgets[1]===512000);
